@@ -87,6 +87,22 @@
     }
     .color-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.88rem; }
     input[type="color"] { width: 44px; height: 28px; border: none; background: none; cursor: pointer; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .summary-hero { text-align: center; padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); margin-bottom: 12px; }
+    .summary-pct { font-size: 2.2rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .summary-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .summary-box { background: rgba(0, 0, 0, 0.18); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .summary-box strong { display: block; font-size: 1.15rem; }
+    .summary-box span { font-size: 0.72rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -136,6 +152,10 @@
   <aside class="menu-drawer" id="menuDrawer">
     <div class="menu-header"><strong>Ustawienia i wygląd</strong><button class="icon-btn" id="closeMenuBtn">✕</button></div>
     <div class="menu-section">
+      <h3>Statystyki</h3>
+      <button class="btn" id="yearSummaryBtn">Podsumowanie roczne</button>
+    </div>
+    <div class="menu-section">
       <h3>Motywy</h3>
       <div class="presets">
         <button class="btn" data-preset="dark">Ciemny</button>
@@ -165,6 +185,16 @@
       <button class="btn" id="icsBtn">Dodaj przypomnienie (.ics)</button>
     </div>
   </aside>
+
+  <div class="modal-backdrop" id="yearModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="yearModalTitle">
+      <div class="menu-header">
+        <strong id="yearModalTitle">Podsumowanie roczne</strong>
+        <button class="icon-btn" id="closeYearModalBtn" aria-label="Zamknij">✕</button>
+      </div>
+      <div id="yearSummaryBody"></div>
+    </div>
+  </div>
 
   <script>
     const DATA_KEY = "motywator_treningowy_data_v1";
@@ -226,6 +256,32 @@
         d.setDate(d.getDate() - 1);
       }
       return streak;
+    }
+
+    function getYearSummary(year = new Date().getFullYear()) {
+      const today = new Date();
+      const isCurrentYear = year === today.getFullYear();
+      const endMonth = isCurrentYear ? today.getMonth() : 11;
+      const endDay = isCurrentYear ? today.getDate() : 31;
+
+      let elapsedDays = 0;
+      let activeDays = 0;
+      let count1 = 0, count2 = 0, count3 = 0;
+
+      for (let m = 0; m <= endMonth; m++) {
+        const maxD = (m === endMonth) ? endDay : new Date(year, m + 1, 0).getDate();
+        for (let d = 1; d <= maxD; d++) {
+          elapsedDays++;
+          const state = Number(data[dateKey(year, m, d)]) || 0;
+          if (state > 0) activeDays++;
+          if (state === 1) count1++;
+          if (state === 2) count2++;
+          if (state === 3) count3++;
+        }
+      }
+
+      const pct = elapsedDays > 0 ? ((activeDays / elapsedDays) * 100).toFixed(1) : "0.0";
+      return { year, elapsedDays, activeDays, pct, count1, count2, count3 };
     }
 
     function render() {
@@ -310,6 +366,27 @@
     document.getElementById("openMenuBtn").addEventListener("click", () => toggleMenu(true));
     document.getElementById("closeMenuBtn").addEventListener("click", () => toggleMenu(false));
     menuOverlay.addEventListener("click", () => toggleMenu(false));
+
+    const yearModal = document.getElementById("yearModal");
+    const yearSummaryBody = document.getElementById("yearSummaryBody");
+    document.getElementById("yearSummaryBtn").addEventListener("click", () => {
+      const s = getYearSummary(viewDate.getFullYear());
+      yearSummaryBody.innerHTML = `
+        <div class="summary-hero">
+          <div class="summary-pct">${s.pct}%</div>
+          <div class="summary-sub">Przećwiczone dni do dziś (${s.year}): <strong>${s.activeDays} / ${s.elapsedDays}</strong></div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-box"><strong>${s.count1}</strong><span>Trening</span></div>
+          <div class="summary-box"><strong>${s.count2}</strong><span>B (brzuch)</span></div>
+          <div class="summary-box"><strong>${s.count3}</strong><span>R (ramiona)</span></div>
+        </div>
+      `;
+      toggleMenu(false);
+      yearModal.classList.add("open");
+    });
+    document.getElementById("closeYearModalBtn").addEventListener("click", () => yearModal.classList.remove("open"));
+    yearModal.addEventListener("click", (e) => { if (e.target === yearModal) yearModal.classList.remove("open"); });
 
     document.querySelectorAll("[data-preset]").forEach(btn => {
       btn.addEventListener("click", () => {
