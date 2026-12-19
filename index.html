@@ -1,1 +1,383 @@
-<!DOCTYPE html> <html lang="pl"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> <title>Motywator treningowy</title> <meta name="theme-color" content="#0f172a" /> <style> :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #22c55e; --accent-2: #f97316; --accent-3: #3b82f6; --danger: #ef4444; --border: rgba(255, 255, 255, 0.12); } * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } body { margin: 0; padding: 12px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; } .app { max-width: 460px; margin: 0 auto; padding-bottom: 28px; } header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; } h1 { margin: 0; font-size: 1.35rem; font-weight: 800; } .icon-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; width: 42px; height: 42px; font-size: 1.25rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .alert-banner { display: none; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fecaca; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem; } .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; } .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; } .month-title { font-size: 1.05rem; font-weight: 700; text-transform: capitalize; } .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; } .stat { background: rgba(0, 0, 0, 0.18); border-radius: 12px; padding: 8px; text-align: center; } .stat-val { font-size: 1.15rem; font-weight: 800; } .stat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; } .progress-wrap { background: rgba(0, 0, 0, 0.25); border-radius: 999px; height: 12px; overflow: hidden; position: relative; } .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; } .progress-target { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.75); } .progress-note { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-top: 6px; } .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; text-align: center; font-size: 0.72rem; color: var(--muted); font-weight: 600; } .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; min-height: 220px; } .day { aspect-ratio: 1 / 1; border-radius: 11px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--text); font-weight: 700; font-size: 0.92rem; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; user-select: none; padding: 0; } .day.empty { background: transparent; border-color: transparent; pointer-events: none; } .day.today { outline: 2px solid var(--text); outline-offset: -2px; } .day.state-1 { background: var(--accent); color: #052e16; border-color: transparent; } .day.state-2 { background: var(--accent-2); color: #ffffff; border-color: transparent; } .day.state-3 { background: var(--accent-3); color: #ffffff; border-color: transparent; } .badge { font-size: 0.65rem; font-weight: 800; line-height: 1; margin-top: 1px; } .legend { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 0.85rem; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); } .legend-item { display: flex; align-items: center; gap: 8px; } .dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; } .menu-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 40; } .menu-drawer { position: fixed; top: 0; right: -320px; width: 300px; max-width: 88vw; height: 100%; background: var(--card); border-left: 1px solid var(--border); z-index: 50; padding: 16px; overflow-y: auto; transition: right 0.22s ease; } .menu-drawer.open { right: 0; } .menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; } .menu-section { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); } .menu-section h3 { margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; } .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .btn { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08); color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer; margin-bottom: 8px; } .color-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.88rem; } input[type="color"] { width: 44px; height: 28px; border: none; background: none; cursor: pointer; } </style> </head> <body> <div class="app"> <header> <h1>Motywator treningowy</h1> <button class="icon-btn" id="openMenuBtn" aria-label="Menu">☰</button> </header> <div class="alert-banner" id="alertBanner"></div> <div class="card"> <div class="month-nav"> <button class="icon-btn" id="prevMonthBtn" aria-label="Poprzedni miesiąc">‹</button> <div class="month-title" id="monthTitle">Miesiąc</div> <button class="icon-btn" id="nextMonthBtn" aria-label="Następny miesiąc">›</button> </div> <div class="stats"> <div class="stat"><div class="stat-val" id="doneCount">0</div><div class="stat-lbl">Dni w miesiącu</div></div> <div class="stat"><div class="stat-val" id="percentVal">0%</div><div class="stat-lbl">Postęp (cel 50%)</div></div> <div class="stat"><div class="stat-val" id="streakVal">0</div><div class="stat-lbl">Seria dni</div></div> </div> <div class="progress-wrap"> <div class="progress-bar" id="progressBar"></div> <div class="progress-target"></div> </div> <div class="progress-note"> <span id="remainingNote"></span> <span>Cel: 50%</span> </div> </div> <div class="card"> <div class="weekdays"> <div>Pn</div><div>Wt</div><div>Śr</div><div>Cz</div><div>Pt</div><div>Sb</div><div>Nd</div> </div> <div class="calendar-grid" id="calendarGrid"></div> <div class="legend"> <div class="legend-item"><span class="dot" style="background: var(--accent);"></span><span><strong>Jedno naciśnięcie:</strong> trening</span></div> <div class="legend-item"><span class="dot" style="background: var(--accent-2);"></span><span><strong>Dwa naciśnięcia:</strong> B (brzuch)</span></div> <div class="legend-item"><span class="dot" style="background: var(--accent-3);"></span><span><strong>Trzy naciśnięcia:</strong> R (ramiona)</span></div> <div class="legend-item"><span class="dot" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border);"></span><span><strong>Czwarte naciśnięcie:</strong> wyczyszczenie dnia</span></div> </div> </div> </div> <div class="menu-overlay" id="menuOverlay"></div> <aside class="menu-drawer" id="menuDrawer"> <div class="menu-header"><strong>Ustawienia i wygląd</strong><button class="icon-btn" id="closeMenuBtn">✕</button></div> <div class="menu-section"> <h3>Motywy</h3> <div class="presets"> <button class="btn" data-preset="dark">Ciemny</button> <button class="btn" data-preset="light">Jasny</button> <button class="btn" data-preset="ocean">Ocean</button> <button class="btn" data-preset="forest">Las</button> </div> </div> <div class="menu-section"> <h3>Własne kolory</h3> <div class="color-row"><span>Tło strony</span><input type="color" id="cBg" /></div> <div class="color-row"><span>Karty</span><input type="color" id="cCard" /></div> <div class="color-row"><span>Tekst</span><input type="color" id="cText" /></div> <div class="color-row"><span>Jedno naciśnięcie</span><input type="color" id="cAccent" /></div> <div class="color-row"><span>B (brzuch)</span><input type="color" id="cAccent2" /></div> <div class="color-row"><span>R (ramiona)</span><input type="color" id="cAccent3" /></div> </div> <div class="menu-section"> <h3>Kopia zapasowa (JSON)</h3> <button class="btn" id="exportBtn">Eksport JSON</button> <button class="btn" id="importBtn">Import JSON</button> <input type="file" id="importFile" accept=".json,application/json" style="display:none" /> </div> <div class="menu-section" style="border-bottom:none;"> <h3>Przypomnienia</h3> <button class="btn" id="notifyBtn">Włącz powiadomienia</button> <button class="btn" id="icsBtn">Dodaj przypomnienie (.ics)</button> </div> </aside> <script> const DATA_KEY = "motywator_treningowy_data_v1"; const THEME_KEY = "motywator_treningowy_theme_v1"; const MONTHS_PL = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"]; const PRESETS = { dark: { bg: "#0f172a", card: "#1e293b", text: "#f8fafc", accent: "#22c55e", accent2: "#f97316", accent3: "#3b82f6" }, light: { bg: "#f1f5f9", card: "#ffffff", text: "#0f172a", accent: "#16a34a", accent2: "#ea580c", accent3: "#2563eb" }, ocean: { bg: "#082f49", card: "#0c4a6e", text: "#f0f9ff", accent: "#2dd4bf", accent2: "#fb923c", accent3: "#60a5fa" }, forest: { bg: "#052e16", card: "#14532d", text: "#f0fdf4", accent: "#4ade80", accent2: "#f97316", accent3: "#38bdf8" } }; function safeRead(key) { try { return localStorage.getItem(key); } catch { return null; } } function safeWrite(key, val) { try { localStorage.setItem(key, val); } catch {} } let data = {}; try { data = JSON.parse(safeRead(DATA_KEY) || "{}"); } catch { data = {}; } let theme = { ...PRESETS.dark }; try { const saved = JSON.parse(safeRead(THEME_KEY) || "null"); if (saved && saved.bg) theme = { ...theme, ...saved }; } catch {} let viewDate = new Date(); viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1); function applyTheme() { const r = document.documentElement.style; r.setProperty("--bg", theme.bg); r.setProperty("--card", theme.card); r.setProperty("--text", theme.text); r.setProperty("--accent", theme.accent); r.setProperty("--accent-2", theme.accent2); r.setProperty("--accent-3", theme.accent3); document.getElementById("cBg").value = theme.bg; document.getElementById("cCard").value = theme.card; document.getElementById("cText").value = theme.text; document.getElementById("cAccent").value = theme.accent; document.getElementById("cAccent2").value = theme.accent2; document.getElementById("cAccent3").value = theme.accent3; safeWrite(THEME_KEY, JSON.stringify(theme)); } function dateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; } function calcStreak() { let streak = 0; const d = new Date(); for (let i = 0; i < 365; i++) { const k = dateKey(d.getFullYear(), d.getMonth(), d.getDate()); if (data[k] > 0) streak++; else if (i > 0) break; d.setDate(d.getDate() - 1); } return streak; } function render() { const y = viewDate.getFullYear(); const m = viewDate.getMonth(); const daysInMonth = new Date(y, m + 1, 0).getDate(); const offset = (new Date(y, m, 1).getDay() + 6) % 7; const today = new Date(); document.getElementById("monthTitle").textContent = `${MONTHS_PL[m]} ${y}`; const grid = document.getElementById("calendarGrid"); grid.innerHTML = ""; for (let i = 0; i < offset; i++) { const empty = document.createElement("div"); empty.className = "day empty"; grid.appendChild(empty); } let activeDays = 0; for (let d = 1; d <= daysInMonth; d++) { const k = dateKey(y, m, d); const state = Number(data[k]) || 0; if (state > 0) activeDays++; const btn = document.createElement("button"); btn.type = "button"; btn.className = "day"; if (state === 1) btn.classList.add("state-1"); if (state === 2) btn.classList.add("state-2"); if (state === 3) btn.classList.add("state-3"); if (y === today.getFullYear() && m === today.getMonth() && d === today.getDate()) { btn.classList.add("today"); } const badge = state === 2 ? '<span class="badge">B</span>' : state === 3 ? '<span class="badge">R</span>' : ""; btn.innerHTML = `<span>${d}</span>${badge}`; btn.addEventListener("click", () => { const next = (state + 1) % 4; if (next === 0) delete data[k]; else data[k] = next; safeWrite(DATA_KEY, JSON.stringify(data)); render(); }); grid.appendChild(btn); } const pct = Math.round((activeDays / daysInMonth) * 100); const targetDays = Math.ceil(daysInMonth / 2); const left = Math.max(0, targetDays - activeDays); document.getElementById("doneCount").textContent = `${activeDays}/${daysInMonth}`; document.getElementById("percentVal").textContent = `${pct}%`; document.getElementById("streakVal").textContent = String(calcStreak()); document.getElementById("progressBar").style.width = `${Math.min(100, pct)}%`; document.getElementById("remainingNote").textContent = left > 0 ? `Do 50% brakuje: ${left} dni` : "Cel 50% osiągnięty!"; const alertBanner = document.getElementById("alertBanner"); if (y === today.getFullYear() && m === today.getMonth() && today.getDate() >= 20 && pct <= 25) { alertBanner.style.display = "block"; alertBanner.textContent = `Uwaga! Jest ${today.getDate()}. dzień miesiąca, a Twój postęp to ${pct}%.`; } else { alertBanner.style.display = "none"; } } document.getElementById("prevMonthBtn").addEventListener("click", () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1); render(); }); document.getElementById("nextMonthBtn").addEventListener("click", () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1); render(); }); const menuDrawer = document.getElementById("menuDrawer"); const menuOverlay = document.getElementById("menuOverlay"); function toggleMenu(open) { menuDrawer.classList.toggle("open", open); menuOverlay.style.display = open ? "block" : "none"; } document.getElementById("openMenuBtn").addEventListener("click", () => toggleMenu(true)); document.getElementById("closeMenuBtn").addEventListener("click", () => toggleMenu(false)); menuOverlay.addEventListener("click", () => toggleMenu(false)); document.querySelectorAll("[data-preset]").forEach(btn => { btn.addEventListener("click", () => { theme = { ...PRESETS[btn.dataset.preset] }; applyTheme(); }); }); [["cBg","bg"],["cCard","card"],["cText","text"],["cAccent","accent"],["cAccent2","accent2"],["cAccent3","accent3"]].forEach(([id, key]) => { document.getElementById(id).addEventListener("input", (e) => { theme[key] = e.target.value; applyTheme(); }); }); document.getElementById("exportBtn").addEventListener("click", () => { const blob = new Blob([JSON.stringify({ data, theme }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "motywator-treningowy-backup.json"; a.click(); }); const importFile = document.getElementById("importFile"); document.getElementById("importBtn").addEventListener("click", () => importFile.click()); importFile.addEventListener("change", (e) => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); data = parsed.data || parsed; if (parsed.theme) { theme = parsed.theme; applyTheme(); } safeWrite(DATA_KEY, JSON.stringify(data)); render(); alert("Kopia zapasowa wczytana!"); } catch { alert("Nieprawidłowy plik JSON."); } }; reader.readAsText(file); }); document.getElementById("notifyBtn").addEventListener("click", async () => { if (!("Notification" in window)) return alert("Przeglądarka nie obsługuje powiadomień."); const res = await Notification.requestPermission(); alert(res === "granted" ? "Powiadomienia włączone!" : "Powiadomienia zablokowane."); }); document.getElementById("icsBtn").addEventListener("click", () => { const y = viewDate.getFullYear(); const m = String(viewDate.getMonth() + 1).padStart(2, "0"); const ics = [ "BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT", `DTSTART:${y}${m}20T180000`,`DTEND:${y}${m}20T181500`, "SUMMARY:Motywator treningowy - sprawdź cel 50%", "END:VEVENT","END:VCALENDAR" ].join("\r\n"); const blob = new Blob([ics], { type: "text/calendar" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "motywator-przypomnienie.ics"; a.click(); }); applyTheme(); render(); </script> </body> </html>
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Motywator treningowy</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="1797679414714.png" />
+  <link rel="apple-touch-icon" href="1797679414714.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #f97316;
+      --accent-3: #3b82f6;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+    .app { max-width: 460px; margin: 0 auto; padding-bottom: 28px; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .icon-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; width: 42px; height: 42px; font-size: 1.25rem;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .alert-banner {
+      display: none; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger);
+      color: #fecaca; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .month-title { font-size: 1.05rem; font-weight: 700; text-transform: capitalize; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { background: rgba(0, 0, 0, 0.18); border-radius: 12px; padding: 8px; text-align: center; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .progress-wrap { background: rgba(0, 0, 0, 0.25); border-radius: 999px; height: 12px; overflow: hidden; position: relative; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+    .progress-target { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.75); }
+    .progress-note { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; text-align: center; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; min-height: 220px; }
+    .day {
+      aspect-ratio: 1 / 1; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05); color: var(--text); font-weight: 700; font-size: 0.92rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none; padding: 0;
+    }
+    .day.empty { background: transparent; border-color: transparent; pointer-events: none; }
+    .day.today { outline: 2px solid var(--text); outline-offset: -2px; }
+    .day.state-1 { background: var(--accent); color: #052e16; border-color: transparent; }
+    .day.state-2 { background: var(--accent-2); color: #ffffff; border-color: transparent; }
+    .day.state-3 { background: var(--accent-3); color: #ffffff; border-color: transparent; }
+    .badge { font-size: 0.65rem; font-weight: 800; line-height: 1; margin-top: 1px; }
+    .legend { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 0.85rem; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
+    .menu-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 40; }
+    .menu-drawer {
+      position: fixed; top: 0; right: -320px; width: 300px; max-width: 88vw; height: 100%;
+      background: var(--card); border-left: 1px solid var(--border); z-index: 50; padding: 16px;
+      overflow-y: auto; transition: right 0.22s ease;
+    }
+    .menu-drawer.open { right: 0; }
+    .menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .menu-section { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .menu-section h3 { margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); color: var(--text); font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; margin-bottom: 8px;
+    }
+    .color-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.88rem; }
+    input[type="color"] { width: 44px; height: 28px; border: none; background: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Motywator treningowy</h1>
+      <button class="icon-btn" id="openMenuBtn" aria-label="Menu">☰</button>
+    </header>
+    <div class="alert-banner" id="alertBanner"></div>
+
+    <div class="card">
+      <div class="month-nav">
+        <button class="icon-btn" id="prevMonthBtn" aria-label="Poprzedni miesiąc">‹</button>
+        <div class="month-title" id="monthTitle">Miesiąc</div>
+        <button class="icon-btn" id="nextMonthBtn" aria-label="Następny miesiąc">›</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-val" id="doneCount">0</div><div class="stat-lbl">Dni w miesiącu</div></div>
+        <div class="stat"><div class="stat-val" id="percentVal">0%</div><div class="stat-lbl">Postęp (cel 50%)</div></div>
+        <div class="stat"><div class="stat-val" id="streakVal">0</div><div class="stat-lbl">Seria dni</div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-target"></div>
+      </div>
+      <div class="progress-note">
+        <span id="remainingNote"></span>
+        <span>Cel: 50%</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="weekdays">
+        <div>Pn</div><div>Wt</div><div>Śr</div><div>Cz</div><div>Pt</div><div>Sb</div><div>Nd</div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background: var(--accent);"></span><span><strong>Jedno naciśnięcie:</strong> trening</span></div>
+        <div class="legend-item"><span class="dot" style="background: var(--accent-2);"></span><span><strong>Dwa naciśnięcia:</strong> B (brzuch)</span></div>
+        <div class="legend-item"><span class="dot" style="background: var(--accent-3);"></span><span><strong>Trzy naciśnięcia:</strong> R (ramiona)</span></div>
+        <div class="legend-item"><span class="dot" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border);"></span><span><strong>Czwarte naciśnięcie:</strong> wyczyszczenie dnia</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="menu-drawer" id="menuDrawer">
+    <div class="menu-header"><strong>Ustawienia i wygląd</strong><button class="icon-btn" id="closeMenuBtn">✕</button></div>
+    <div class="menu-section">
+      <h3>Motywy</h3>
+      <div class="presets">
+        <button class="btn" data-preset="dark">Ciemny</button>
+        <button class="btn" data-preset="light">Jasny</button>
+        <button class="btn" data-preset="ocean">Ocean</button>
+        <button class="btn" data-preset="forest">Las</button>
+      </div>
+    </div>
+    <div class="menu-section">
+      <h3>Własne kolory</h3>
+      <div class="color-row"><span>Tło strony</span><input type="color" id="cBg" /></div>
+      <div class="color-row"><span>Karty</span><input type="color" id="cCard" /></div>
+      <div class="color-row"><span>Tekst</span><input type="color" id="cText" /></div>
+      <div class="color-row"><span>Jedno naciśnięcie</span><input type="color" id="cAccent" /></div>
+      <div class="color-row"><span>B (brzuch)</span><input type="color" id="cAccent2" /></div>
+      <div class="color-row"><span>R (ramiona)</span><input type="color" id="cAccent3" /></div>
+    </div>
+    <div class="menu-section">
+      <h3>Kopia zapasowa (JSON)</h3>
+      <button class="btn" id="exportBtn">Eksport JSON</button>
+      <button class="btn" id="importBtn">Import JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+    </div>
+    <div class="menu-section" style="border-bottom:none;">
+      <h3>Przypomnienia</h3>
+      <button class="btn" id="notifyBtn">Włącz powiadomienia</button>
+      <button class="btn" id="icsBtn">Dodaj przypomnienie (.ics)</button>
+    </div>
+  </aside>
+
+  <script>
+    const DATA_KEY = "motywator_treningowy_data_v1";
+    const THEME_KEY = "motywator_treningowy_theme_v1";
+    const MONTHS_PL = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+    const PRESETS = {
+      dark:   { bg: "#0f172a", card: "#1e293b", text: "#f8fafc", accent: "#22c55e", accent2: "#f97316", accent3: "#3b82f6" },
+      light:  { bg: "#f1f5f9", card: "#ffffff", text: "#0f172a", accent: "#16a34a", accent2: "#ea580c", accent3: "#2563eb" },
+      ocean:  { bg: "#082f49", card: "#0c4a6e", text: "#f0f9ff", accent: "#2dd4bf", accent2: "#fb923c", accent3: "#60a5fa" },
+      forest: { bg: "#052e16", card: "#14532d", text: "#f0fdf4", accent: "#4ade80", accent2: "#f97316", accent3: "#38bdf8" }
+    };
+
+    function safeRead(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function safeWrite(key, val) {
+      try { localStorage.setItem(key, val); } catch {}
+    }
+
+    let data = {};
+    try { data = JSON.parse(safeRead(DATA_KEY) || "{}"); } catch { data = {}; }
+    let theme = { ...PRESETS.dark };
+    try {
+      const saved = JSON.parse(safeRead(THEME_KEY) || "null");
+      if (saved && saved.bg) theme = { ...theme, ...saved };
+    } catch {}
+
+    let viewDate = new Date();
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+
+    function applyTheme() {
+      const r = document.documentElement.style;
+      r.setProperty("--bg", theme.bg);
+      r.setProperty("--card", theme.card);
+      r.setProperty("--text", theme.text);
+      r.setProperty("--accent", theme.accent);
+      r.setProperty("--accent-2", theme.accent2);
+      r.setProperty("--accent-3", theme.accent3);
+      document.getElementById("cBg").value = theme.bg;
+      document.getElementById("cCard").value = theme.card;
+      document.getElementById("cText").value = theme.text;
+      document.getElementById("cAccent").value = theme.accent;
+      document.getElementById("cAccent2").value = theme.accent2;
+      document.getElementById("cAccent3").value = theme.accent3;
+      safeWrite(THEME_KEY, JSON.stringify(theme));
+    }
+
+    function dateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function calcStreak() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const k = dateKey(d.getFullYear(), d.getMonth(), d.getDate());
+        if (data[k] > 0) streak++;
+        else if (i > 0) break;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function render() {
+      const y = viewDate.getFullYear();
+      const m = viewDate.getMonth();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+      const today = new Date();
+
+      document.getElementById("monthTitle").textContent = `${MONTHS_PL[m]} ${y}`;
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < offset; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        grid.appendChild(empty);
+      }
+
+      let activeDays = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const k = dateKey(y, m, d);
+        const state = Number(data[k]) || 0;
+        if (state > 0) activeDays++;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day";
+        if (state === 1) btn.classList.add("state-1");
+        if (state === 2) btn.classList.add("state-2");
+        if (state === 3) btn.classList.add("state-3");
+        if (y === today.getFullYear() && m === today.getMonth() && d === today.getDate()) {
+          btn.classList.add("today");
+        }
+
+        const badge = state === 2 ? '<span class="badge">B</span>' : state === 3 ? '<span class="badge">R</span>' : "";
+        btn.innerHTML = `<span>${d}</span>${badge}`;
+        btn.addEventListener("click", () => {
+          const next = (state + 1) % 4;
+          if (next === 0) delete data[k];
+          else data[k] = next;
+          safeWrite(DATA_KEY, JSON.stringify(data));
+          render();
+        });
+        grid.appendChild(btn);
+      }
+
+      const pct = Math.round((activeDays / daysInMonth) * 100);
+      const targetDays = Math.ceil(daysInMonth / 2);
+      const left = Math.max(0, targetDays - activeDays);
+
+      document.getElementById("doneCount").textContent = `${activeDays}/${daysInMonth}`;
+      document.getElementById("percentVal").textContent = `${pct}%`;
+      document.getElementById("streakVal").textContent = String(calcStreak());
+      document.getElementById("progressBar").style.width = `${Math.min(100, pct)}%`;
+      document.getElementById("remainingNote").textContent = left > 0 ? `Do 50% brakuje: ${left} dni` : "Cel 50% osiągnięty!";
+
+      const alertBanner = document.getElementById("alertBanner");
+      if (y === today.getFullYear() && m === today.getMonth() && today.getDate() >= 20 && pct <= 25) {
+        alertBanner.style.display = "block";
+        alertBanner.textContent = `Uwaga! Jest ${today.getDate()}. dzień miesiąca, a Twój postęp to ${pct}%.`;
+      } else {
+        alertBanner.style.display = "none";
+      }
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+      render();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+      render();
+    });
+
+    const menuDrawer = document.getElementById("menuDrawer");
+    const menuOverlay = document.getElementById("menuOverlay");
+    function toggleMenu(open) {
+      menuDrawer.classList.toggle("open", open);
+      menuOverlay.style.display = open ? "block" : "none";
+    }
+    document.getElementById("openMenuBtn").addEventListener("click", () => toggleMenu(true));
+    document.getElementById("closeMenuBtn").addEventListener("click", () => toggleMenu(false));
+    menuOverlay.addEventListener("click", () => toggleMenu(false));
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        theme = { ...PRESETS[btn.dataset.preset] };
+        applyTheme();
+      });
+    });
+
+    [["cBg","bg"],["cCard","card"],["cText","text"],["cAccent","accent"],["cAccent2","accent2"],["cAccent3","accent3"]].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        theme[key] = e.target.value;
+        applyTheme();
+      });
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ data, theme }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "motywator-treningowy-backup.json";
+      a.click();
+    });
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          data = parsed.data || parsed;
+          if (parsed.theme) { theme = parsed.theme; applyTheme(); }
+          safeWrite(DATA_KEY, JSON.stringify(data));
+          render();
+          alert("Kopia zapasowa wczytana!");
+        } catch {
+          alert("Nieprawidłowy plik JSON.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("notifyBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) return alert("Przeglądarka nie obsługuje powiadomień.");
+      const res = await Notification.requestPermission();
+      alert(res === "granted" ? "Powiadomienia włączone!" : "Powiadomienia zablokowane.");
+    });
+
+    document.getElementById("icsBtn").addEventListener("click", () => {
+      const y = viewDate.getFullYear();
+      const m = String(viewDate.getMonth() + 1).padStart(2, "0");
+      const ics = [
+        "BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",
+        `DTSTART:${y}${m}20T180000`,`DTEND:${y}${m}20T181500`,
+        "SUMMARY:Motywator treningowy - sprawdź cel 50%",
+        "END:VEVENT","END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "motywator-przypomnienie.ics";
+      a.click();
+    });
+
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
